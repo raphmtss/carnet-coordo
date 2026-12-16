@@ -149,7 +149,7 @@ dialog::backdrop{background:#000a}dialog form{display:grid;gap:14px}
  <div class="acts" style="margin:0"><button class="go" id="dok">Importer le texte</button><label class="btn" style="position:relative">Choisir un fichier<input id="dfile" type="file" accept=".json,.txt,application/json,text/plain" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
  <p class="dim s">L'import ajoute et met à jour les dates. Tes cases cochées et tes notes sont gardées, sauf si le texte en contient.</p>
  <div class="acts" style="margin:0"><button id="dcopy">Copier une sauvegarde</button><button id="dsave">Télécharger</button></div>
- <p id="dmsg" role="status" style="font-weight:600"></p><button id="dx">Fermer</button></div></dialog>
+ <p id="dmsg" role="status" style="font-weight:600"></p><div class="acts" style="margin:0;justify-content:space-between;align-items:center"><span class="dim s">Version 3</span><button id="dup">Mettre à jour l'appli</button></div><button id="dx">Fermer</button></div></dialog>
 
 <script>
 {
@@ -318,7 +318,11 @@ $('nf').onsubmit=()=>{const v=$('nt').value.trim(),k=$('nk').value;if(v){put(k,j
 const pal=v=>{document.documentElement.dataset.t=v;document.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pal==v))};pal(['bleu','clair','couleur'].includes(ls('pal'))?ls('pal'):'bleu');
 view('liste');paint();
 st();try{navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const sw='serviceWorker' in navigator&&location.protocol=='https:'?navigator.serviceWorker:null;
+if(sw){const had=!!sw.controller;sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+ sw.addEventListener('controllerchange',()=>{if(had&&!document.querySelector('dialog[open]')&&$('edit').hidden)location.reload()})}
+$('dup').onclick=async()=>{$('dmsg').textContent='Recherche…';try{const n=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!n.ok)throw 0;
+  if(sw){const g=await sw.getRegistration();g&&await g.update().catch(()=>{})}await fetch('./',{cache:'reload'});location.reload()}catch(e){$('dmsg').textContent='Pas de connexion, réessaie plus tard.'}};
 
 /* ---------- importer / sauvegarder ---------- */
 $('bdata').onclick=()=>{$('dmsg').textContent='';$('dt').value='';$('ddl').showModal()};$('dx').onclick=()=>$('ddl').close();
