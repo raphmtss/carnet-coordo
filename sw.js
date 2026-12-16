@@ -1,5 +1,5 @@
 // Hors ligne : on prend la version en ligne, sinon la dernière gardée.
-const C='coordo-3';
+const C='coordo-4';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon.png'].map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!='GET'||e.request.url.includes('?v='))return;

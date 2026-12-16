@@ -130,7 +130,7 @@ body:not([data-v=reperes]) #rep,body[data-v=reperes] #cols{display:none}
 </main>
 
 <style>
-#bar{position:fixed;inset:auto 0 0;background:var(--pan2);border-top:1px solid var(--line);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:5}
+#bar{position:fixed;inset:auto 0 0;background:var(--pan2);border-top:1px solid var(--line);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 1px);z-index:5}
 #bar div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-block:8px;max-width:640px}
 #bar button{background:none;border:0;padding:8px 4px;font-size:15px;min-height:52px;touch-action:manipulation}
 #bar [aria-pressed=true]{background:var(--bg)}#bar .go{background:var(--fl)}
@@ -149,7 +149,7 @@ dialog::backdrop{background:#000a}dialog form{display:grid;gap:14px}
  <div class="acts" style="margin:0"><button class="go" id="dok">Importer le texte</button><label class="btn" style="position:relative">Choisir un fichier<input id="dfile" type="file" accept=".json,.txt,application/json,text/plain" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
  <p class="dim s">L'import ajoute et met à jour les dates. Tes cases cochées et tes notes sont gardées, sauf si le texte en contient.</p>
  <div class="acts" style="margin:0"><button id="dcopy">Copier une sauvegarde</button><button id="dsave">Télécharger</button></div>
- <p id="dmsg" role="status" style="font-weight:600"></p><div class="acts" style="margin:0;justify-content:space-between;align-items:center"><span class="dim s">Version 3</span><button id="dup">Mettre à jour l'appli</button></div><button id="dx">Fermer</button></div></dialog>
+ <p id="dmsg" role="status" style="font-weight:600"></p><div class="acts" style="margin:0;justify-content:space-between;align-items:center"><span class="dim s">Version 4</span><button id="dup">Mettre à jour l'appli</button></div><button id="dx">Fermer</button></div></dialog>
 
 <script>
 {
