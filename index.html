@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet de coordo</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coordo">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap">
+<style>
+/* Trois palettes au choix, la flamme reste la même partout. */
+:root,[data-t=bleu]{color-scheme:dark;--bg:#070d1f;--pan:#0e1833;--pan2:#182548;--ink:#f1f4fc;--dim:#a9b5d3;--line:#34456f;--fl:#8fb4ff;--on:#071028;--bad:#ffb3a1}
+[data-t=clair]{color-scheme:light;--bg:#ffffff;--pan:#f1f2f4;--pan2:#e6e8eb;--ink:#17191d;--dim:#565c66;--line:#c3c8d0;--fl:#17191d;--on:#ffffff;--bad:#b3261e}
+[data-t=couleur]{color-scheme:light;--bg:#ffffff;--pan:#ffe1ea;--pan2:#fff1f5;--ink:#2b1437;--dim:#6d4f78;--line:#e0b3c9;--fl:#7a2bd0;--on:#ffffff;--bad:#b3261e}
+[data-t=couleur] #row button:nth-child(4n+1) svg{--wax:#ff9fb8;--wx2:#f0718f;--wx3:#ffd3de}[data-t=couleur] #row button:nth-child(4n+2) svg{--wax:#ffc56b;--wx2:#f29f2f;--wx3:#ffe3b3}
+[data-t=couleur] #row button:nth-child(4n+3) svg{--wax:#7fd0f2;--wx2:#3fa8d6;--wx3:#c9ecfb}[data-t=couleur] #row button:nth-child(4n) svg{--wax:#b99bf5;--wx2:#8d66e0;--wx3:#e0d3ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h2{font-size:26px}h3{font-size:17px;margin:0}
+p{margin:0}.dim{color:var(--dim)}.s{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical;display:block}
+button,.btn{min-height:44px;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.go{background:var(--fl);color:var(--on);border-color:var(--fl)}
+:focus-visible{outline:3px solid var(--fl);outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:1240px;margin:0 auto;padding-inline:16px}
+label.f{display:grid;gap:5px;font-weight:600;font-size:15px}label.f>*{font-weight:400;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--pan);padding-block:18px 0}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#sync{font-size:14px;color:var(--dim)}#sync.bad{color:var(--bad)}
+#pal{display:flex;gap:6px}#pal button{padding:6px 10px;font-size:14px;background:none}#pal [aria-pressed=true]{background:var(--pan2);border-color:var(--fl)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin-top:12px}
+@media(max-width:600px){.pick{grid-template-columns:1fr 1fr 1fr}.pick button{padding-inline:6px}.pick select{grid-column:1/-1}}
+h1{font-size:clamp(32px,6vw,48px);margin-top:20px;overflow-wrap:anywhere}
+#sub{margin-top:6px;color:var(--dim)}
+#times{display:flex;flex-wrap:wrap;gap:6px 26px;margin:16px 0 0;padding:0;list-style:none}
+#times b{display:block;font:400 26px/1.1 Gloock,Georgia,serif;font-variant-numeric:tabular-nums}
+#times span{font-size:14px;color:var(--dim)}
+#row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(70px,1fr);overflow-x:auto;margin-top:14px;align-items:end}
+#row button{background:none;border:0;border-bottom:6px solid var(--line);border-radius:0;padding:4px 2px 8px;display:grid;justify-items:center;gap:2px;font-size:14px;line-height:1.25}
+#row button i{font-style:normal;font-weight:400;font-size:13px;color:var(--dim)}
+#row svg{width:44px;height:104px}
+.fire,.halo{opacity:0;transition:opacity .5s}.lit .fire{opacity:1}.lit .halo{opacity:.2}
+#row .lit{border-color:var(--fl)}
+#edit{background:var(--pan2);border-radius:12px;padding:16px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.grid .w{grid-column:1/-1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+<header><div class="in">
+ <div class="top"><strong>Carnet de coordo</strong><span id="pal" role="group" aria-label="Couleurs"><button data-pal="bleu">Bleu nuit</button><button data-pal="clair">Clair</button><button data-pal="couleur">Coloré</button></span><span id="sync" role="status">Chargement…</span></div>
+ <div class="pick"><select id="sel" aria-label="Concert affiché"></select><button id="bedit">Modifier</button><button id="bnew">Nouveau</button><button id="bdata">Données</button></div>
+ <form id="edit" hidden>
+  <h2 id="etitle">Modifier la date</h2>
+  <div class="grid" style="margin-top:12px">
+   <label class="f w">Lieu<input id="e_lieu" required></label>
+   <label class="f">Date<input id="e_date" type="date" required></label>
+   <label class="f">Je veux être là à<input id="e_arr" type="time"></label>
+   <label class="f">Début de mission<input id="e_deb" type="time"></label>
+   <label class="f">Fin de mission<input id="e_fin" type="time"></label>
+   <p class="w dim s">Début et fin vides : calculés avec les concerts.</p>
+   <label class="f">Concert 1<input id="e_h1" type="time"></label>
+   <label class="f">Concert 2<input id="e_h2" type="time"></label>
+   <label class="f">Concert 3<input id="e_h3" type="time"></label>
+   <label class="ck w"><input type="checkbox" id="e_veille"><span><b>Concert au même endroit la veille</b><small>Bougies déjà installées : arrivée 1h15 avant, au lieu de 3h</small></span></label>
+   <label class="ck w"><input type="checkbox" id="e_lend"><span><b>Concert au même endroit le lendemain</b><small>Rien à ranger : 30 min de check, au lieu de 1h30</small></span></label>
+   <label class="f">Chef de salle<input id="e_cds"></label>
+   <label class="f w">Programme et artistes<input id="e_prog"></label>
+   <label class="f w">Lien du formulaire de cette date<input id="e_lien" type="url" placeholder="https://airtable.com/…"></label>
+  </div>
+  <div class="acts"><button class="go">Enregistrer</button><button type="button" id="ecancel">Annuler</button><button type="button" id="edel">Supprimer cette date</button></div>
+ </form>
+ <h1 id="ttl">Ta prochaine date</h1><p id="sub"></p>
+ <ul id="times"></ul>
+ <div id="row" aria-label="Avancement par étape"></div>
+</div></header>
+
+<style>
+#cols{display:grid;gap:28px;padding-block:26px}
+.phase{border-bottom:1px solid var(--line);padding-block:16px}
+#info{display:grid;gap:10px;background:var(--pan);border-radius:12px;padding:16px;margin-bottom:8px}textarea{field-sizing:content}
+.phase summary{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:44px;list-style:none}
+.phase summary::-webkit-details-marker{display:none}
+.phase summary span{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:10px 0;cursor:pointer;align-items:start}
+.ck input{appearance:none;width:26px;height:26px;min-height:0;margin:0;padding:0;border:2px solid var(--dim);border-radius:7px;background:none;display:grid;place-items:center;cursor:pointer}
+.ck input:checked{background:var(--fl);border-color:var(--fl)}
+.ck input:checked::after{content:"";width:7px;height:13px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.ck:has(:checked) b{color:var(--dim);font-weight:400}
+.ck b{font-weight:600}.ck small{display:block;font-size:14px;color:var(--dim)}
+.tag{font-size:13px;font-weight:600;color:var(--on);background:var(--fl);border-radius:5px;padding:1px 7px;white-space:nowrap}
+#rap{display:grid;gap:22px;align-content:start}
+.q{display:grid;gap:8px}.qh{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.qh button{flex:none}.q h3 em{color:var(--fl);font-style:normal}
+#miss{background:var(--pan2);border-radius:12px;padding:14px 16px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:end}
+.st .n{grid-column:1/3}.st .ck{padding:0;align-items:center;min-height:44px}
+.out{white-space:pre-wrap;color:var(--dim);font-size:15px}
+#rep{display:grid;gap:26px;padding-block:26px}
+#rep ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+#rep blockquote{margin:10px 0 0;background:var(--pan);border-radius:12px;padding:18px;font-size:19px;line-height:1.6;max-width:68ch}
+body:not([data-v=liste]) #chk,body:not([data-v=rapport]) #rap{display:none}
+body:not([data-v=reperes]) #rep,body[data-v=reperes] #cols{display:none}
+@media(min-width:900px){#cols{grid-template-columns:1fr 1fr;gap:48px}body[data-v=liste] #rap{display:grid}body[data-v=rapport] #chk{display:block}#rep{grid-template-columns:1fr 1fr;gap:40px}}
+</style>
+<main class="in">
+ <div id="cols">
+  <section id="chk" aria-label="Checklist"></section>
+  <section id="rap" aria-label="Reporting">
+   <div id="miss"></div>
+   <div class="acts" style="margin:0"><button class="go" id="all">Tout copier</button><a class="btn" id="form" target="_blank" rel="noopener">Ouvrir le formulaire</a></div>
+   <textarea id="dump" hidden readonly rows="12" aria-label="Texte du reporting à copier"></textarea>
+   <div id="qs" style="display:grid;gap:26px"></div>
+  </section>
+ </div>
+ <section id="rep" aria-label="Repères">
+  <div><h2>Discours d'ouverture</h2><blockquote>Mesdames, messieurs, bonsoir et bienvenue à ce concert Candlelight organisé par Fever. Nous sommes ravis de vous accueillir pour un concert éclairé à la lumière des bougies.<br><br>Comme vous pouvez le constater, les bougies sont fausses, pour des raisons de sécurité assez évidentes.<br><br>Pour rappel, l'utilisation des téléphones portables est interdite pendant le concert, pour maintenir cette belle atmosphère et ne déranger ni vos voisins ni les artistes. Je compte donc sur vous pour jouer le jeu.<br><br>Sans plus attendre, nous avons un magnifique programme ce soir : … va reprendre pour vous les plus belles musiques de …<br><br>D'ailleurs, j'ai fait une petite confession aux artistes en loge : je leur ai confié que le public de … était un public exceptionnel, génialissime. Je vous laisse donc faire un tonnerre d'applaudissements pour …</blockquote></div>
+  <div><h2>Discours de fin</h2><blockquote>Mesdames, messieurs, merci beaucoup pour l'accueil absolument incroyable que vous avez réservé à nos artistes ce soir. Tout à l'heure, je vous disais que le public de … était exceptionnel, et vous m'avez donné raison !<br><br>Merci d'avoir assisté à ce concert : c'est grâce à vous que l'on peut réaliser d'aussi belles soirées, éclairées à la lueur des bougies.<br><br>Pour celles et ceux qui souhaitent repartir avec un très beau souvenir : le merch.<br><br>Concernant la sortie, nous allons procéder à une sortie aérée, en commençant par les personnes les plus proches de la sortie. Elle se fera par la porte par laquelle vous êtes entrés.<br><br>Je vous souhaite à tous une très belle fin de soirée, prenez soin de vous.</blockquote></div>
+  <div><h2>Budgets et limites</h2><ul><li>Snack du staff : 2,50 € par personne, ticket en photo pour Spendesk</li><li>Repas des artistes : 25 € par personne, 100 € maximum pour un quatuor</li><li>Invités des artistes : 1 par personne, 4 maximum. Au-delà d'1 chacun, prévenir le responsable</li><li>Polaroïd : 6,50 € sur place, à régler avant le concert, 2 essais maximum</li><li>Retardataires : 5 min maximum, puis plus personne n'entre</li></ul></div>
+  <div><h2>Consignes à la sécurité</h2><ul><li>Contrôle visuel des sacs</li><li>Nourriture autorisée tant qu'elle n'est pas consommée à l'intérieur</li><li>Dire si on est complet, et annoncer l'accueil des retardataires</li><li>Rester devant les portes tout du long si le lieu n'est pas fermé (Trinité, Bourse)</li></ul><h2 style="margin-top:24px">Problème de billet</h2><ul><li>Prendre un maximum d'infos et laisser la personne aller au concert</li><li>Demander au responsable pendant le concert, puis revoir la personne à la fin</li></ul></div>
+ </section>
+</main>
+
+<style>
+#bar{position:fixed;inset:auto 0 0;background:var(--pan2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+#bar div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-block:8px;max-width:640px}
+#bar button{background:none;border:0;padding:8px 4px;font-size:15px}
+#bar [aria-pressed=true]{background:var(--bg)}#bar .go{background:var(--fl)}
+dialog{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(520px,calc(100vw - 32px));padding:20px;margin-top:8vh}
+dialog::backdrop{background:#000a}dialog form{display:grid;gap:14px}
+</style>
+<nav id="bar"><div class="in"><button data-go="liste">Checklist</button><button data-go="rapport">Reporting</button><button data-go="reperes">Repères</button><button class="go" id="bnote">Noter</button></div></nav>
+<dialog id="dlg"><form method="dialog" id="nf"><h2>Noter quelque chose</h2>
+ <label class="f">À ranger dans<select id="nk"></select></label>
+ <label class="f">Note<textarea id="nt" rows="4" required></textarea></label>
+ <p class="dim s">L'heure est ajoutée devant la note.</p>
+ <div class="acts" style="margin:0"><button class="go" value="ok">Ajouter</button><button type="button" id="nx">Annuler</button></div></form></dialog>
+
+<dialog id="ddl"><div style="display:grid;gap:14px"><h2>Mes données</h2>
+ <label class="f">Coller un texte à importer<textarea id="dt" rows="4" style="max-height:30vh"></textarea></label>
+ <div class="acts" style="margin:0"><button class="go" id="dok">Importer le texte</button><label class="btn" style="position:relative">Choisir un fichier<input id="dfile" type="file" accept=".json,.txt,application/json,text/plain" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
+ <p class="dim s">L'import ajoute et met à jour les dates. Tes cases cochées et tes notes sont gardées, sauf si le texte en contient.</p>
+ <div class="acts" style="margin:0"><button id="dcopy">Copier une sauvegarde</button><button id="dsave">Télécharger</button></div>
+ <p id="dmsg" role="status" style="font-weight:600"></p><button id="dx">Fermer</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const R='Reporting';
+const concert=i=>({id:'c'+i,n:'Concert '+i,t:[
+ [`c${i}_art`,'Aller chercher les artistes 2 min avant','Leur demander où poser le micro ensuite'],
+ [`c${i}_tel`,'Récupérer le téléphone Polaroïd','Avant le discours, pour imprimer pendant le concert'],
+ [`c${i}_disc`,'Discours d\'ouverture'],
+ ...(i==1?[['p_salle','Photo : musiciens sur scène et salle remplie','Obligatoire dans le rapport',R]]:[]),
+ [`c${i}_ret`,'Accueillir les retardataires','5 min maximum, puis portes fermées'],
+ ...(i==1?[['cmd','Passer la commande des artistes','25 € par personne, 100 € maximum pour un quatuor']]:[]),
+ [`c${i}_pol`,'Imprimer les Polaroïds','Compter 15 min'],
+ [`c${i}_merch`,'Staff placé au merch avant la fin','Avec les packagings, les peluches et les Polaroïds'],
+ [`c${i}_fin`,'Discours de fin et sortie aérée'],
+ [`c${i}_mort`,'Ranger les bougies mortes','Par le staff, pendant la pause']]});
+const phases=(n,c)=>base(n).map(p=>({...p,t:p.t.filter(t=>!t[4]||t[4](c))}));
+const base=n=>[
+ {id:'av',n:'Avant',t:[
+  ['av_staff','Staff complet sur StudentPop / StaffMe','3 jours avant. Sinon, créer les missions et écrire sur le groupe WhatsApp'],
+  ['av_cds','Confirmer l\'heure d\'arrivée avec le chef de salle','1 à 2 jours avant'],
+  ['av_art','Artistes contactés pour leur heure d\'arrivée','S\'ils veulent venir avant toi, demander l\'accord du responsable et du lieu'],
+  ['av_snack','Snack du staff acheté','2,50 € par personne. Ticket en photo pour Spendesk']]},
+ {id:'ar',n:'Arrivée',t:[
+  ['ar_15','Arriver au moins 15 min avant'],
+  ['ar_reg','Saluer les régisseurs et demander où sont les loges'],
+  ['ar_bou','Livraison : bougies','','',c=>!c.veille],
+  ['ar_chk','Vérifier l\'installation de la veille','Bougies allumées et bien placées, scène prête','',c=>c.veille],
+  ['ar_pia','Livraison : piano et bande LED','S\'il y en a un. Une LED de secours est dans la valise'],
+  ['ar_pup','Livraison : pupitres','Si quatuor à cordes'],
+  ['ar_mer','Livraison : caisse de merch, cartons, peluches'],
+  ['ar_val','Valise de coordo et multiprise sorties'],
+  ['ar_sca','Téléphone de scan et pistolet chargés et configurés'],
+  ['ar_lam','Lampes de pupitre en charge','Si quatuor à cordes'],
+  ['ar_pol','Imprimante et téléphone Polaroïd en charge'],
+  ['ar_tpe','TPE du merch paramétré']]},
+ {id:'st',n:'Staff',t:[
+  ['st_pre','Présenter la soirée et montrer les loges'],
+  ['st_h','Noter les prénoms et heures d\'arrivée','',R],
+  ['st_uni','Vérifier les tenues','Pantalon et chaussures noirs, haut Candlelight ou badge',R],
+  ['st_bou','Répartir le staff dans la salle et poser les bougies','','',c=>!c.veille],
+  ['st_mer','Installer le merch et le coin Polaroïd'],
+  ['st_new','Former au placement et aux Polaroïds','15 min, avant la pause. Placement sans rompus'],
+  ['p_equipe','Photo de toute l\'équipe','',R]]},
+ {id:'at',n:'Artistes',t:[
+  ['at_log','Accueil, loges et bouteilles'],
+  ['at_ord','Ordre des concerts vérifié avec eux','Sur FeverZone'],
+  ['at_inv','Invités notés','1 par personne, 4 maximum'],
+  ['at_ins','Chaises, pupitres et lampes installés','Staff prévenu de ne pas faire de bruit pendant la répétition'],
+  ['at_num','Numéros échangés et commande organisée']]},
+ {id:'po',n:'Portes',t:[
+  ['po_cat','Catégories faites avec le chef de salle','Prévoir plus de places en A'],
+  ['po_tour','Tour de salle et derniers rappels'],
+  ['p_scene','Photos : scène et toute la salle installée','Avant l\'ouverture. Obligatoire dans le rapport',R],
+  ['p_ban','Photos : bannières, prises à 2 m','Obligatoire dans le rapport',R],
+  ['p_merch','Photo : merch et coin Polaroïd','',R],
+  ['po_secu','Sécurité arrivée et briefée','30 min avant l\'ouverture. Personne ? Le responsable ou le régisseur'],
+  ['po_ok','Accord des régisseurs et de la sécurité'],
+  ['po_ouv','Ouvrir 45 min avant le concert']]},
+ ...Array.from({length:n},(_,i)=>concert(i+1)),
+ {id:'ra',n:'Rangement',t:[
+  ['ra_chk','Check rapide : la salle est prête pour demain','30 min. Les bougies restent en place','',c=>c.lend],
+  ['ra_rep','Répartir le staff et expliquer le rangement','Compter 1h30 pour ranger les bougies','',c=>!c.lend],
+  ['ra_sco','Scotch orange sur les caisses de bougies et piles mortes','Le retirer des caisses avec de nouvelles bougies'],
+  ['ra_cai','Caisse de merch rangée'],
+  ['ra_val','Valise rangée : scan, lampes, chargeurs, multiprise, batterie'],
+  ['ra_chg','Tout ce qu\'il faut en charge pour la nuit'],
+  ['ra_log','Loges propres, celle des artistes aussi'],
+  ['ra_h','Noter les heures de départ du staff','',R],
+  ['ra_bel','Aider le transporteur','','',c=>!c.lend],
+  ['ra_bye','Dire au revoir à tout le monde'],
+  ['ra_env','Reporting envoyé','',R]]}];
+const QS=[
+ {k:'ph',l:'Photos à envoyer',ph:[['p_scene','Scène et salle installée',1],['p_ban','Bannières à 2 m',1],['p_equipe','Équipe'],['p_salle','Musiciens et salle remplie',1]]},
+ {k:'n_temp',l:'Température de la salle et des loges',h:'Idéal : entre 18 et 21 °C'},
+ {k:'n_secu',l:'Sécurité',h:'Combien d\'agents ? À l\'heure ?'},
+ {k:'n_tech',l:'Problèmes techniques ou autres',h:'Micro, scan, lumière…'},
+ {k:'n_boug',l:'Bougies faibles ou mortes',h:'Environ combien ? Piles à changer ?'},
+ {k:'n_hor',l:'Heures et durée des concerts',h:'Retard, durée inhabituelle, entracte…'},
+ {k:'n_pub',l:'À faire remonter, expérience spectateur',h:'Ce qui s\'est passé et comment ça a été géré'},
+ {k:'n_new',l:'Nouveaux membres du staff',h:'Comment ils ont travaillé'},
+ {k:'n_staff',l:'Staff et heures travaillées',staff:1,h:'Remarque sur les horaires'},
+ {k:'n_fever',l:'À communiquer à Fever',h:'Stock de merch, demandes pour les prochains concerts…'}];
+
+/* ---------- données : gardées dans ce navigateur ---------- */
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('coordo.'+k));localStorage.setItem('coordo.'+k,JSON.stringify(v));return true}catch(e){return null}};
+let docs=ls('docs')||{},id=null,mode=null,built='';
+const get=i=>({...docs[i]}),ids=()=>Object.keys(docs).sort((a,b)=>(get(a).date||'').localeCompare(get(b).date||''));
+const status=(t,b)=>{$('sync').textContent=t;$('sync').className=b?'bad':''};
+const st=()=>ls('docs',docs)?status('Enregistré ici'):status('Enregistrement impossible sur ce navigateur',1);
+function put(k,v,i=id){if(!i)return;docs[i]={...docs[i],[k]:v};st()}
+addEventListener('storage',e=>{if(e.key=='coordo.docs'){docs=ls('docs')||{};paint()}});
+
+/* ---------- petits calculs ---------- */
+const mins=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?m[1]*60+ +m[2]:null},hh=m=>{m=(m+1440)%1440;return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')},h=t=>mins(t)==null?'':hh(mins(t));
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const dur=(a,b)=>{a=mins(a);b=mins(b);if(a==null||b==null)return'';const d=(b-a+1440)%1440;return d>=60?Math.floor(d/60)+' h '+String(d%60).padStart(2,'0'):d+' min'};
+const day=d=>{const p=(d||'').split('-').map(Number);return p.length==3&&p[0]?new Date(p[0],p[1]-1,p[2]):null};
+const fd=(d,o)=>{const x=day(d);return x?x.toLocaleDateString('fr-FR',o):'Date à fixer'};
+const sig=c=>[id,nb(c),!!c.veille,!!c.lend].join('/');
+const nb=c=>c.h3?3:c.h1&&!c.h2?1:2;
+const join=(...a)=>a.filter(Boolean).join('\n');
+const tStaff=c=>(c.staff||[]).filter(s=>s.n||s.a||s.d).map(s=>`${s.n||'?'} : ${h(s.a)||'?'} à ${h(s.d)||'?'}${dur(s.a,s.d)?` (${dur(s.a,s.d)})`:''}`).join('\n');
+const tNew=c=>{const l=(c.staff||[]).filter(s=>s.w);return l.length?`${l.length} ${l.length>1?'nouveaux':'nouveau'} : ${l.map(s=>s.n||'?').join(', ')}`:''};
+const text=(q,c)=>q.staff?join(tStaff(c),c[q.k]):q.k=='n_new'?join(tNew(c),c[q.k]):c[q.k]||'';
+async function copy(t,b){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copié';setTimeout(()=>b.textContent=o,1500)}catch(e){const d=$('dump');d.hidden=false;d.value=t;d.focus();d.select()}}
+
+/* ---------- affichage ---------- */
+const CAN='<svg viewBox="0 0 44 104" aria-hidden="true"><circle class="halo" cx="22" cy="26" r="22" fill="#ffb547"/><g class="fire"><path d="M22 6c8 11 9 16 9 21a9 9 0 0 1-18 0c0-5 4-9 9-21z" fill="#ffb547"/><path d="M22 18c4 6 5 8 5 11a5 5 0 0 1-10 0c0-3 2-5 5-11z" fill="#fff1dc"/></g><path d="M22 36v10" stroke="var(--dim)" stroke-width="3"/><path d="M9 48q13-8 26 0v56H9z" fill="var(--wax,#f3dcb8)"/><path d="M27 45q5 1 8 3v56h-8z" fill="var(--wx2,#d9b48c)"/><ellipse cx="22" cy="48" rx="13" ry="4" fill="var(--wx3,#fff1dc)"/><path d="M13 49v16q2 4 4 0V51z" fill="var(--wx3,#fff1dc)"/></svg>';
+function build(){ // structure : seulement quand on change de date ou de nombre de concerts
+ const c=get(id),n=nb(c),P=phases(n,c);built=sig(c);
+ $('row').innerHTML=P.map(p=>`<button data-ph="${p.id}">${CAN}${p.n}<i></i></button>`).join('');
+ $('chk').innerHTML=`<label id="info"><h2>Infos de la mission</h2><textarea data-k="memo" placeholder="Contact à passer, consigne du lieu, matériel à prévoir…"></textarea></label>`+P.map(p=>`<details class="phase" id="ph_${p.id}" ${p.t.every(t=>c[t[0]])?'':'open'}><summary><h2>${p.n}</h2><span></span></summary>${p.t.map(t=>`<label class="ck"><input type="checkbox" data-k="${t[0]}"><span><b>${t[1]}</b> ${t[3]?'<span class="tag">'+t[3]+'</span>':''}${t[2]?'<small>'+t[2]+'</small>':''}</span></label>`).join('')}</details>`).join('');
+ $('qs').innerHTML=QS.map(q=>`<div class="q" data-q="${q.k}"><div class="qh"><h3>${q.l}</h3>${q.ph?'':'<button data-copy="'+q.k+'">Copier</button>'}</div>`+
+  (q.ph?q.ph.map(p=>`<label class="ck"><input type="checkbox" data-k="${p[0]}"><span><b>${p[1]}</b>${p[2]?' <em style="color:var(--fl);font-style:normal">*</em>':''}</span></label>`).join(''):
+    (q.staff?'<div id="stl"></div><button id="sadd">Ajouter une personne</button>':'')+
+  (q.staff||q.k=='n_new'?`<p class="out" data-out="${q.k}"></p>`:'')+
+  `<textarea data-k="${q.k}" aria-label="${q.l}" placeholder="${q.h}"></textarea>`)+'</div>').join('');
+ staff()}
+function staff(){const l=get(id).staff||[],b=$('stl');
+ b.innerHTML=l.map((s,i)=>`<div class="st" data-i="${i}"><label class="f n">Prénom<input data-s="n"></label><button data-rm aria-label="Retirer cette personne">Retirer</button><label class="f">Arrivée<input type="time" data-s="a"></label><label class="f">Départ<input type="time" data-s="d"></label><label class="ck"><input type="checkbox" data-s="w"><span>Nouveau</span></label></div>`).join('');
+ b.querySelectorAll('.st').forEach((r,i)=>r.querySelectorAll('[data-s]').forEach(e=>e.type=='checkbox'?e.checked=!!l[i][e.dataset.s]:e.value=l[i][e.dataset.s]||''));b.dataset.v=JSON.stringify(l)}
+function paint(){
+ const L=ids();if(!id||!L.includes(id)){const d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');id=L.find(i=>get(i).date>=t)||L[L.length-1]||null}
+ const s=$('sel');if(document.activeElement!==s||s.options.length!==L.length){s.replaceChildren(...L.map(i=>new Option(fd(get(i).date,{weekday:'short',day:'numeric',month:'short'})+' · '+(get(i).lieu||'Sans lieu'),i)));if(!L.length)s.add(new Option('Aucune date',''))}s.value=id||'';
+ const has=!!id;$('cols').hidden=$('bedit').hidden=$('bnote').disabled=!has;$('bedit').hidden=!has;
+ if(!has){$('ttl').textContent='Ajoute ta première date';$('sub').textContent='Touche Nouveau, ou Données pour importer tes dates.';$('times').innerHTML=$('row').innerHTML='';return}
+ const c=get(id),n=nb(c);if(built!==sig(c))build();
+ $('ttl').textContent=c.lieu||'Sans lieu';
+ $('sub').textContent=[fd(c.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),c.prog,c.cds&&'Chef de salle : '+c.cds,c.veille?'Bougies déjà installées':'Bougies à installer',c.lend?'Rien à ranger':'Bougies à ranger'].filter(Boolean).join(' · ');
+ const h1=mins(c.h1),hl=mins(c.h3||c.h2||c.h1),T=[[h(c.arr),'Être sur place'],[c.deb?h(c.deb):h1!=null&&hh(h1-(c.veille?75:180)),'Début de mission'],[h1!=null&&hh(h1-75),'Sécurité'],[h1!=null&&hh(h1-45),'Portes'],[h(c.h1),'Concert 1'],[h(c.h2),'Concert 2'],[h(c.h3),'Concert 3'],[c.fin?h(c.fin):hl!=null&&hh(hl+(c.lend?90:150)),'Fin prévue']].filter(t=>t[0]);
+ $('times').innerHTML=T.map(t=>`<li><b>${t[0]}</b><span>${t[1]}</span></li>`).join('')+(h1==null?'<li style="align-self:center"><span>Ajoute l\'heure des concerts avec Modifier<br>pour voir l\'heure des portes.</span></li>':'');
+ phases(n,c).forEach(p=>{const k=p.t.filter(t=>c[t[0]]).length,b=$('row').querySelector(`[data-ph=${p.id}]`);b.classList.toggle('lit',k==p.t.length);b.lastElementChild.textContent=$('ph_'+p.id).querySelector('summary span').textContent=k+' / '+p.t.length});
+ document.querySelectorAll('[data-k]').forEach(e=>{if(e.type=='checkbox')e.checked=!!c[e.dataset.k];else if(e!==document.activeElement&&e.value!==(c[e.dataset.k]||''))e.value=c[e.dataset.k]||''});
+ if(!$('stl').contains(document.activeElement)&&$('stl').dataset.v!==JSON.stringify(c.staff||[]))staff();
+ QS.forEach(q=>{const o=document.querySelector(`[data-out=${q.k}]`);if(o)o.textContent=q.staff?tStaff(c):tNew(c)});
+ const m=[...QS[0].ph.filter(p=>p[2]&&!c[p[0]]).map(p=>p[1].toLowerCase())];
+ $('miss').innerHTML=m.length?`<strong>Encore ${m.length} photo${m.length>1?'s':''} obligatoire${m.length>1?'s':''}</strong><p class="dim">${m.join(', ')}</p>`:'<strong>Photos obligatoires prises</strong><p class="dim">Copie tes notes et ajoute tes photos dans le formulaire.</p>';
+ const l=[c.lien,ls('form')].find(u=>/^https:\/\//.test(u||''));$('form').hidden=!l;if(l)$('form').href=l}
+const view=v=>{document.body.dataset.v=v;document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==v))};
+
+/* ---------- actions ---------- */
+const B=['veille','lend'],F=['lieu','date','arr','deb','fin','h1','h2','h3','cds','prog','lien'];
+function edit(m){mode=m;const c=m=='new'?{}:get(id);$('etitle').textContent=m=='new'?'Nouvelle date':'Modifier la date';F.forEach(k=>$('e_'+k).value=c[k]||'');B.forEach(k=>$('e_'+k).checked=!!c[k]);$('edel').hidden=m=='new';$('edel').textContent='Supprimer cette date';$('edit').hidden=false;$('e_lieu').focus()}
+$('bedit').onclick=()=>$('edit').hidden?edit('edit'):$('edit').hidden=true;$('bnew').onclick=()=>edit('new');$('ecancel').onclick=()=>$('edit').hidden=true;
+$('edit').onsubmit=e=>{e.preventDefault();const c=mode=='new'?{}:get(id);if(mode=='new'){id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);docs[id]={}}
+ F.forEach(k=>{const v=$('e_'+k).value.trim();if(v!==(c[k]||''))put(k,v)});B.forEach(k=>{if($('e_'+k).checked!==!!c[k])put(k,$('e_'+k).checked)});$('edit').hidden=true;paint()};
+$('edel').onclick=e=>{if(e.target.textContent!=='Confirmer la suppression'){e.target.textContent='Confirmer la suppression';return}
+ delete docs[id];id=null;$('edit').hidden=true;paint();st()};
+$('sel').onchange=e=>{id=e.target.value;$('edit').hidden=true;document.activeElement.blur();paint()};
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
+ if(k){put(k,t.type=='checkbox'?t.checked:t.value);paint()}
+ else if(t.dataset.s){const l=(get(id).staff||[]).map(s=>({...s})),i=t.closest('.st').dataset.i;l[i][t.dataset.s]=t.type=='checkbox'?t.checked:t.value;$('stl').dataset.v=JSON.stringify(l);put('staff',l);paint()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.pal){pal(d.pal);ls('pal',d.pal)}
+ else if(d.go){view(d.go);scrollTo(0,d.go=='liste'&&innerWidth<900?0:$('cols').offsetTop||0)}
+ else if(d.ph){view('liste');const p=$('ph_'+d.ph);p.open=true;p.scrollIntoView({block:'start'})}
+ else if(d.copy)copy(text(QS.find(q=>q.k==d.copy),get(id)),b);
+ else if(b.id=='sadd'){put('staff',[...(get(id).staff||[]),{n:'',a:'',d:'',w:false}]);staff();$('stl').lastElementChild.querySelector('input').focus()}
+ else if('rm' in d){const i=+b.closest('.st').dataset.i;put('staff',get(id).staff.filter((_,j)=>j!=i));staff();paint()}});
+$('all').onclick=e=>{const c=get(id);copy([`${c.lieu||''}, ${fd(c.date,{day:'numeric',month:'long',year:'numeric'})}`,...QS.filter(q=>!q.ph&&text(q,c)).map(q=>`${q.l}\n${text(q,c)}`)].join('\n\n'),e.target)};
+$('nk').innerHTML='<option value="memo">Infos de la mission</option>'+QS.filter(q=>q.k[0]=='n').map(q=>`<option value="${q.k}">${q.l}</option>`).join('');$('nk').value='n_tech';
+$('bnote').onclick=()=>{$('nt').value='';$('dlg').showModal();$('nt').focus()};$('nx').onclick=()=>$('dlg').close();
+$('nf').onsubmit=()=>{const v=$('nt').value.trim(),k=$('nk').value;if(v){put(k,join(get(id)[k],h(now())+' : '+v));paint()}};
+
+const pal=v=>{document.documentElement.dataset.t=v;document.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pal==v))};pal(['bleu','clair','couleur'].includes(ls('pal'))?ls('pal'):'bleu');
+view('liste');paint();
+st();try{navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- importer / sauvegarder ---------- */
+$('bdata').onclick=()=>{$('dmsg').textContent='';$('dt').value='';$('ddl').showModal()};$('dx').onclick=()=>$('ddl').close();
+const dump=()=>JSON.stringify({carnet:1,form:ls('form')||'',concerts:docs});
+function load(t){
+ let j;try{j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){}
+ const C=j&&j.concerts;if(!C||typeof C!='object'||Array.isArray(C)){$('dmsg').textContent='Ce texte n\'est pas un fichier du carnet. Vérifie que tu l\'as collé en entier.';return}
+ let a=0,m=0;
+ for(const[k,v]of Object.entries(C)){if(!v||typeof v!='object'||!/^\d{4}-\d\d-\d\d$/.test(v.date||''))continue;
+  const i=docs[k]?k:ids().find(i=>docs[i].date==v.date&&docs[i].lieu==v.lieu)||k;docs[i]?m++:a++;
+  const n={...docs[i],...v};for(const f in n)if(n[f]===null)delete n[f];if(n.staff&&!Array.isArray(n.staff))delete n.staff;docs[i]=n}
+ (Array.isArray(j.supprimer)?j.supprimer:[]).forEach(k=>delete docs[k]);
+ if(typeof j.form=='string'&&j.form)ls('form',j.form);
+ built='';st();paint();$('dmsg').textContent=`${a} date${a>1?'s':''} ajoutée${a>1?'s':''}, ${m} mise${m>1?'s':''} à jour.`;$('dt').value=''}
+$('dok').onclick=()=>load($('dt').value);
+$('dfile').onchange=async e=>{const f=e.target.files[0];if(f)load(await f.text());e.target.value=''};
+$('dcopy').onclick=async()=>{const t=dump();try{await navigator.clipboard.writeText(t);$('dmsg').textContent='Sauvegarde copiée. Colle-la dans tes Notes.'}catch(e){$('dt').value=t;$('dt').select();$('dmsg').textContent='Copie le texte ci-dessus.'}};
+$('dsave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download='sauvegarde_carnet.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+}
+</script></body></html>
